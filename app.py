@@ -220,7 +220,47 @@ else:
 
     with tab1:
         # Overview tab with map and basic details
+        st.markdown("### 🗺️ Route Overview")
         col1, col2 = st.columns([2, 1])
+        
+        # Add traffic heatmap toggle
+        show_heatmap = st.toggle("Show Traffic Heatmap", value=False)
+        
+        if show_heatmap:
+            from components.traffic_heatmap import display_traffic_heatmap
+            display_traffic_heatmap()
+        
+        # Add smart comparison
+        from components.smart_comparison import display_smart_comparison
+        
+        route_options = [
+            {
+                'name': 'Current Route',
+                'duration': 120,
+                'distance': 50,
+                'traffic_level': 65,
+                'weather_risk': 20,
+                'cost': 500
+            },
+            {
+                'name': 'Alternative 1',
+                'duration': 135,
+                'distance': 45,
+                'traffic_level': 45,
+                'weather_risk': 30,
+                'cost': 450
+            },
+            {
+                'name': 'Alternative 2',
+                'duration': 150,
+                'distance': 55,
+                'traffic_level': 35,
+                'weather_risk': 25,
+                'cost': 600
+            }
+        ]
+        
+        display_smart_comparison(route_options)
 
         with col1:
             # Display the map with the route and H3 hexagons
