@@ -32,11 +32,14 @@ def create_synthetic_training_data(n_samples=1000):
     dates = pd.date_range(start='2023-01-01', end='2023-12-31', freq='H')
     timestamps = np.random.choice(dates, n_samples)
     
+    # Convert timestamps to pandas Timestamps
+    pd_timestamps = [pd.Timestamp(ts) for ts in timestamps]
+    
     # Create DataFrame with features
     data = pd.DataFrame({
-        'hour_of_day': [pd.Timestamp(ts).hour for ts in timestamps],
-        'day_of_week': [ts.dayofweek for ts in timestamps],
-        'is_weekend': [1 if ts.dayofweek >= 5 else 0 for ts in timestamps],
+        'hour_of_day': [ts.hour for ts in pd_timestamps],
+        'day_of_week': [ts.dayofweek for ts in pd_timestamps],
+        'is_weekend': [1 if ts.dayofweek >= 5 else 0 for ts in pd_timestamps],
         'is_holiday': np.random.randint(0, 2, n_samples),
         'distance_km': np.random.uniform(1, 100, n_samples),
         'num_intersections': np.random.randint(0, 50, n_samples),
