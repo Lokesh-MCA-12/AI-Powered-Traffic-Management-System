@@ -42,14 +42,23 @@ with st.sidebar:
     st.subheader("Optimization Parameters")
     optimization_criterion = st.selectbox(
         "Optimize for:",
-        ["Fastest Route", "Shortest Distance", "Least Traffic", "Weather-Aware"],
+        ["Fastest Route", "Shortest Distance", "Least Traffic", "Weather-Aware", "Avoid Traffic Signals"],
         index=0
     )
     
     avoid_options = st.multiselect(
         "Avoid:",
-        ["Highways", "Tolls", "Ferries"],
+        ["Highways", "Tolls", "Ferries", "Traffic Signals", "Urban Areas"],
         default=[]
+    )
+    
+    # Speed preference slider
+    speed_preference = st.slider(
+        "Speed Preference",
+        min_value=0,
+        max_value=100,
+        value=50,
+        help="Low value prioritizes safety, high value prioritizes speed"
     )
     
     # H3 resolution slider

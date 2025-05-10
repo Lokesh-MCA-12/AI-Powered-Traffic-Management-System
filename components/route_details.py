@@ -104,8 +104,57 @@ def display_route_details(pickup_location, dropoff_location, optimization_criter
                 
                 st.write(f"**{i}. {name}** ({road_type})")
                 st.write(f"Distance: {distance} | Time: {duration}")
+                
+                # Add speed recommendation for this segment if available
+                if "speed_recommendations" in route_data:
+                    for rec in route_data["speed_recommendations"]:
+                        if rec["segment"] == name or (name == f"Step {i}" and rec["segment"] == f"Step {i}"):
+                            st.write(f"💨 Recommended speed: **{rec['recommended_speed_kmh']} km/h** ({rec['reason']})")
+                            break
+                
                 st.divider()
     
+    # Show traffic signal information
+    if "traffic_signals" in route_data:
+        st.subheader("Traffic Signal Analysis")
+        signals = route_data["traffic_signals"]
+        
+        # Create columns for signal metrics
+        sig_col1, sig_col2 = st.columns(2)
+        
+        with sig_col1:
+            st.metric("Total Traffic Signals", signals["count"])
+        
+        with sig_col2:
+            density = signals["density_per_km"]
+            st.metric("Signals per km", f"{density:.1f}")
+        
+        # Signal density indicator
+        if density > 0.5:
+            st.warning("⚠️ High density of traffic signals - expect frequent stops")
+        elif density > 0.2:
+            st.info("ℹ️ Moderate traffic signal frequency")
+        else:
+            st.success("✓ Low traffic signal density - good for smooth driving")
+    
+    # Show speed recommendations
+    if "speed_recommendations" in route_data and route_data["speed_recommendations"]:
+        st.subheader("Speed Recommendations")
+        
+        speed_data = []
+        for rec in route_data["speed_recommendations"]:
+            speed_data.append({
+                "Segment": rec["segment"],
+                "Distance": f"{rec['distance_km']:.1f} km",
+                "Max Speed": f"{rec['max_speed_kmh']} km/h",
+                "Recommended": f"{rec['recommended_speed_kmh']} km/h",
+                "Reason": rec["reason"]
+            })
+        
+        # Convert to DataFrame for display
+        speed_df = pd.DataFrame(speed_data)
+        st.dataframe(speed_df, use_container_width=True, hide_index=True)
+
     # Display route history
     with st.expander("Recent Route History"):
         route_history = get_route_history(limit=5)

@@ -26,7 +26,7 @@ def get_route(pickup_location, dropoff_location, optimization_criterion="Fastest
         avoid_options (list): Options to avoid
         
     Returns:
-        dict: Route information
+        dict: Route information including traffic signals count and speed recommendations
     """
     try:
         # Geocode pickup and dropoff locations
@@ -44,6 +44,12 @@ def get_route(pickup_location, dropoff_location, optimization_criterion="Fastest
             st.error("Could not calculate route. Please try again later.")
             return None
         
+        # Count traffic signals along the route
+        traffic_signals_count = count_traffic_signals_on_route(route["geometry"])
+        
+        # Calculate optimal speeds for segments
+        speed_recommendations = calculate_speed_recommendations(route["steps"], traffic_signals_count)
+        
         # Add geocoded locations to route data
         route_data = {
             "pickup_location": pickup_location,
@@ -57,7 +63,12 @@ def get_route(pickup_location, dropoff_location, optimization_criterion="Fastest
             "route_geometry": route["geometry"],
             "steps": route["steps"],
             "optimization_criterion": optimization_criterion,
-            "avoid_options": avoid_options or []
+            "avoid_options": avoid_options or [],
+            "traffic_signals": {
+                "count": traffic_signals_count,
+                "density_per_km": traffic_signals_count / (route["distance"] / 1000) if route["distance"] > 0 else 0
+            },
+            "speed_recommendations": speed_recommendations
         }
         
         return route_data
@@ -171,6 +182,151 @@ def get_weather_condition_from_code(code):
     }
     
     return weather_codes.get(code, "Unknown")
+
+def count_traffic_signals_on_route(route_geometry):
+    """
+    Count the number of traffic signals along a route
+    
+    Args:
+        route_geometry (dict): GeoJSON geometry of the route
+        
+    Returns:
+        int: Number of traffic signals
+    """
+    try:
+        # In a production system, this would query an OpenStreetMap database
+        # or use a traffic signals API to get real data
+        
+        # For demonstration, we'll use a synthetic approach
+        # that estimates traffic signal density based on route length
+        # and urban vs rural segments
+        
+        if not route_geometry or "coordinates" not in route_geometry:
+            return 0
+            
+        coordinates = route_geometry["coordinates"]
+        
+        # Estimate traffic signal count:
+        # 1. Shorter segments have more traffic signals per km (urban areas)
+        # 2. Longer segments have fewer traffic signals per km (highways/rural)
+        
+        total_signals = 0
+        urban_threshold = 0.1  # km between points to consider urban
+        
+        for i in range(len(coordinates) - 1):
+            # Calculate distance between consecutive points
+            lon1, lat1 = coordinates[i]
+            lon2, lat2 = coordinates[i + 1]
+            
+            # Simple distance calculation (more accurate would use haversine)
+            distance_km = (((lon2 - lon1) ** 2 + (lat2 - lat1) ** 2) ** 0.5) * 111  # Rough conversion to km
+            
+            # Estimate signal density
+            if distance_km < urban_threshold:
+                # Urban area - higher signal density (1 per 0.3 km on average)
+                segment_signals = int(distance_km / 0.3 + 0.5)  # Round to nearest int
+            else:
+                # Rural/highway - lower signal density (1 per 2 km on average)
+                segment_signals = int(distance_km / 2 + 0.5)  # Round to nearest int
+            
+            total_signals += segment_signals
+            
+        return total_signals
+        
+    except Exception as e:
+        st.error(f"Error counting traffic signals: {str(e)}")
+        return 0
+        
+def calculate_speed_recommendations(route_steps, traffic_signals_count):
+    """
+    Calculate recommended speeds for different segments of the route
+    
+    Args:
+        route_steps (list): Steps in the route
+        traffic_signals_count (int): Number of traffic signals
+        
+    Returns:
+        list: Speed recommendations for each segment
+    """
+    try:
+        if not route_steps:
+            return []
+            
+        recommendations = []
+        
+        # Get maximum allowed speeds, if available in the step data
+        # Otherwise, estimate based on road type
+        
+        for step in route_steps:
+            step_name = step.get("name", "")
+            step_distance = step.get("distance", 0) / 1000  # meters to km
+            
+            # Extract or estimate speed limit based on road type
+            if "highway" in step_name.lower() or "expressway" in step_name.lower():
+                max_speed = 100  # km/h for highways
+                road_type = "highway"
+            elif "arterial" in step_name.lower() or "major" in step_name.lower():
+                max_speed = 60  # km/h for arterial roads
+                road_type = "arterial"
+            else:
+                max_speed = 40  # km/h for local roads
+                road_type = "local"
+                
+            # Adjust for traffic signals (if more signals, lower recommended speed)
+            signal_density = traffic_signals_count / sum(s.get("distance", 0) / 1000 for s in route_steps) if route_steps else 0
+            
+            # Apply adjustments
+            if signal_density > 0.5:  # More than 1 signal per 2 km
+                # High signal density - significantly reduce speed
+                adjusted_speed = max(20, max_speed * 0.7)
+            elif signal_density > 0.2:  # More than 1 signal per 5 km
+                # Medium signal density - moderately reduce speed
+                adjusted_speed = max(30, max_speed * 0.8)
+            else:
+                # Low signal density - slight reduction
+                adjusted_speed = max(30, max_speed * 0.9)
+                
+            # Round to nearest 5 km/h
+            adjusted_speed = int(round(adjusted_speed / 5) * 5)
+            
+            recommendations.append({
+                "segment": step_name or f"Step {len(recommendations)+1}",
+                "distance_km": round(step_distance, 1),
+                "road_type": road_type,
+                "max_speed_kmh": max_speed,
+                "recommended_speed_kmh": adjusted_speed,
+                "reason": get_speed_recommendation_reason(max_speed, adjusted_speed, road_type, signal_density)
+            })
+            
+        return recommendations
+        
+    except Exception as e:
+        st.error(f"Error calculating speed recommendations: {str(e)}")
+        return []
+        
+def get_speed_recommendation_reason(max_speed, recommended_speed, road_type, signal_density):
+    """
+    Get a human-readable reason for the speed recommendation
+    
+    Args:
+        max_speed (int): Maximum allowed speed
+        recommended_speed (int): Recommended speed
+        road_type (str): Type of road
+        signal_density (float): Density of traffic signals
+        
+    Returns:
+        str: Reason for the recommendation
+    """
+    if signal_density > 0.5:
+        return "High density of traffic signals"
+    elif signal_density > 0.2:
+        return "Moderate traffic signal frequency"
+    elif road_type == "highway":
+        return "Highway conditions good for consistent speed"
+    elif road_type == "arterial":
+        return "Major road with periodic intersections"
+    else:
+        return "Local road conditions"
 
 def get_traffic_prediction(route_data, weather_data=None):
     """
