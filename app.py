@@ -229,6 +229,10 @@ else:
                 optimization_criterion=st.session_state.optimization_criterion,
                 avoid_options=st.session_state.avoid_options
             )
+            
+            # Add trip tracker
+            from components.trip_tracker import display_trip_tracker
+            display_trip_tracker()
 
             # Save route button with a nicer layout
             st.markdown("""
