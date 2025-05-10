@@ -14,9 +14,19 @@ def get_current_location():
     st.markdown("""
     <script>
     // Function to get current position
-    function getLocation() {
+    async function getLocation() {
         if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
+            try {
+                // Explicitly request permission
+                const permissionStatus = await navigator.permissions.query({ name: 'geolocation' });
+                
+                if (permissionStatus.state === 'denied') {
+                    console.error('Geolocation permission denied');
+                    return;
+                }
+                
+                // Request position with high accuracy
+                navigator.geolocation.getCurrentPosition(
                 function(position) {
                     // On success, send coordinates to Streamlit
                     const lat = position.coords.latitude;
@@ -39,7 +49,17 @@ def get_current_location():
                     // On error, send error message
                     console.error("Geolocation error:", error.message);
                 }
+            , 
+            function(error) {
+                if (error.code === error.PERMISSION_DENIED) {
+                    console.error('Please enable location permissions in your browser settings');
+                }
+            },
+            { enableHighAccuracy: true, maximumAge: 0 }
             );
+        } catch (error) {
+            console.error('Error requesting location permission:', error);
+        }
         } else {
             console.error("Geolocation is not supported by this browser.");
         }
