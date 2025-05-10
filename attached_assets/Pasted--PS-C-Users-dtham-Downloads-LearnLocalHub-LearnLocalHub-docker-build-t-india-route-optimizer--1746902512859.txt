@@ -1,0 +1,66 @@
+
+PS C:\Users\dtham\Downloads\LearnLocalHub\LearnLocalHub> docker build -t india-route-optimizer .
+[+] Building 20.9s (9/12)                                                                          docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                               0.1s
+ => => transferring dockerfile: 1.02kB                                                                             0.0s
+ => [internal] load metadata for docker.io/library/python:3.11-slim                                                5.1s
+ => [internal] load .dockerignore                                                                                  0.0s
+ => => transferring context: 2B                                                                                    0.0s
+ => [1/8] FROM docker.io/library/python:3.11-slim@sha256:9c85d1d49df54abca1c5db3b4016400e198e9e9bb699f32f1ef8e5c0  9.9s
+ => => resolve docker.io/library/python:3.11-slim@sha256:9c85d1d49df54abca1c5db3b4016400e198e9e9bb699f32f1ef8e5c0  0.0s
+ => => sha256:b658f584ba6ea8b3aaa0393decd85fea571114b5e3a214265e6fd238640e2153 249B / 249B                         0.6s
+ => => sha256:457229a5b8524ec116a3d28cf70e3afd8d5784d5ef5a34d48b0f5109b8755d8f 16.21MB / 16.21MB                   4.7s
+ => => sha256:eb0baa05daea15f7e8602d66b4b8c12ea0f02e8f87a047217697cb9831db351b 3.51MB / 3.51MB                     3.4s
+ => => sha256:254e724d77862dc53abbd3bf0e27f9d2f64293909cdd3d0aad6a8fe5a6680659 28.23MB / 28.23MB                   8.5s
+ => => extracting sha256:254e724d77862dc53abbd3bf0e27f9d2f64293909cdd3d0aad6a8fe5a6680659                          0.7s
+ => => extracting sha256:eb0baa05daea15f7e8602d66b4b8c12ea0f02e8f87a047217697cb9831db351b                          0.1s
+ => => extracting sha256:457229a5b8524ec116a3d28cf70e3afd8d5784d5ef5a34d48b0f5109b8755d8f                          0.4s
+ => => extracting sha256:b658f584ba6ea8b3aaa0393decd85fea571114b5e3a214265e6fd238640e2153                          0.0s
+ => [internal] load build context                                                                                  0.6s
+ => => transferring context: 12.09MB                                                                               0.6s
+ => [2/8] WORKDIR /app                                                                                             0.1s
+ => [3/8] COPY ./pyproject.toml ./pyproject.toml                                                                   0.0s
+ => [4/8] COPY ./uv.lock ./uv.lock                                                                                 0.0s
+ => ERROR [5/8] RUN pip install --no-cache-dir streamlit==1.31.1 folium==0.15.1 geopandas==0.14.2 h3==3.7.6 jobli  5.5s
+------
+ > [5/8] RUN pip install --no-cache-dir streamlit==1.31.1 folium==0.15.1 geopandas==0.14.2 h3==3.7.6 joblib==1.3.2 networkx==3.2.1 numpy==1.26.4 osmnx==1.9.1 pandas==2.2.1 plotly==5.18.0 requests==2.31.0 scikit-learn==1.4.1 shapely==2.0.2 streamlit-folium==0.16.0 psycopg2-binary==2.9.9 branca==0.7.0:
+1.976 Collecting streamlit==1.31.1
+2.238   Downloading streamlit-1.31.1-py2.py3-none-any.whl.metadata (8.1 kB)
+2.320 Collecting folium==0.15.1
+2.354   Downloading folium-0.15.1-py2.py3-none-any.whl.metadata (3.4 kB)
+2.425 Collecting geopandas==0.14.2
+2.732   Downloading geopandas-0.14.2-py3-none-any.whl.metadata (1.5 kB)
+2.863 Collecting h3==3.7.6
+3.162   Downloading h3-3.7.6-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.8 kB)
+3.256 Collecting joblib==1.3.2
+3.359   Downloading joblib-1.3.2-py3-none-any.whl.metadata (5.4 kB)
+3.496 Collecting networkx==3.2.1
+3.562   Downloading networkx-3.2.1-py3-none-any.whl.metadata (5.2 kB)
+3.951 Collecting numpy==1.26.4
+4.025   Downloading numpy-1.26.4-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (61 kB)
+4.076      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 61.0/61.0 kB 1.1 MB/s eta 0:00:00
+4.205 Collecting osmnx==1.9.1
+4.248   Downloading osmnx-1.9.1-py3-none-any.whl.metadata (4.9 kB)
+4.461 Collecting pandas==2.2.1
+4.492   Downloading pandas-2.2.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (19 kB)
+4.740 Collecting plotly==5.18.0
+4.779   Downloading plotly-5.18.0-py3-none-any.whl.metadata (7.0 kB)
+4.853 Collecting requests==2.31.0
+4.907   Downloading requests-2.31.0-py3-none-any.whl.metadata (4.6 kB)
+5.030 ERROR: Ignored the following versions that require a different python version: 0.55.2 Requires-Python <3.5; 1.21.2 Requires-Python >=3.7,<3.11; 1.21.3 Requires-Python >=3.7,<3.11; 1.21.4 Requires-Python >=3.7,<3.11; 1.21.5 Requires-Python >=3.7,<3.11; 1.21.6 Requires-Python >=3.7,<3.11
+5.030 ERROR: Could not find a version that satisfies the requirement scikit-learn==1.4.1 (from versions: 0.9, 0.10, 0.11, 0.12, 0.12.1, 0.13, 0.13.1, 0.14, 0.14.1, 0.15.0, 0.15.1, 0.15.2, 0.16.0, 0.16.1, 0.17, 0.17.1, 0.18, 0.18.1, 0.18.2, 0.19.0, 0.19.1, 0.19.2, 0.20.0, 0.20.1, 0.20.2, 0.20.3, 0.20.4, 0.21.1, 0.21.2, 0.21.3, 0.22, 0.22.1, 0.22.2.post1, 0.23.0, 0.23.1, 0.23.2, 0.24.0, 0.24.1, 0.24.2, 1.0, 1.0.1, 1.0.2, 1.1.0, 1.1.1, 1.1.2, 1.1.3, 1.2.0rc1, 1.2.0, 1.2.1, 1.2.2, 1.3.0rc1, 1.3.0, 1.3.1, 1.3.2, 1.4.0rc1, 1.4.0, 1.4.1.post1, 1.4.2, 1.5.0rc1, 1.5.0, 1.5.1, 1.5.2, 1.6.0rc1, 1.6.0, 1.6.1, 1.7.0rc1)
+5.030 ERROR: No matching distribution found for scikit-learn==1.4.1
+5.243
+5.243 [notice] A new release of pip is available: 24.0 -> 25.1.1
+5.243 [notice] To update, run: pip install --upgrade pip
+------
+WARNING: current commit information was not captured by the build: git was not found in the system: exec: "git.exe": executable file not found in %PATH%
+Dockerfile:10
+--------------------
+   8 |
+   9 |     # Install dependencies
+  10 | >>> RUN pip install --no-cache-dir streamlit==1.31.1 folium==0.15.1 geopandas==0.14.2 h3==3.7.6 joblib==1.3.2 networkx==3.2.1 numpy==1.26.4 osmnx==1.9.1 pandas==2.2.1 plotly==5.18.0 requests==2.31.0 scikit-learn==1.4.1 shapely==2.0.2 streamlit-folium==0.16.0 psycopg2-binary==2.9.9 branca==0.7.0
+  11 |
+  12 |     # Copy everything else
+--------------------
+ERROR: failed to solve: process "/bin/sh -c pip install --no-cache-dir streamlit==1.31.1 folium==0.15.1 geopandas==0.14.2 h3==3.7.6 joblib==1.3.2 networkx==3.2.1 numpy==1.26.4 osmnx==1.9.1 pandas==2.2.1 plotly==5.18.0 requests==2.31.0 scikit-learn==1.4.1 shapely==2.0.2 streamlit-folium==0.16.0 psycopg2-binary==2.9.9 branca==0.7.0" did not complete successfully: exit code: 1
