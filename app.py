@@ -161,6 +161,7 @@ with st.sidebar:
 # Import all components
 from components.welcome_screen import display_welcome_screen, display_popular_routes
 from components.route_comparison import display_route_comparison
+from components.time_planner import display_time_planner, display_signal_tollgate_analysis
 
 # Main content area
 if not st.session_state.route_planned:
@@ -177,7 +178,14 @@ else:
     st.title(f"Route: {st.session_state.pickup} to {st.session_state.dropoff}")
     
     # Create tabs for different views
-    tab1, tab2, tab3, tab4 = st.tabs(["📊 Overview", "🔄 Alternatives", "🌦️ Weather", "🚦 Traffic"])
+    tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+        "📊 Overview", 
+        "🔄 Alternatives", 
+        "⏱️ Time Planner", 
+        "🚦 Signals & Tolls", 
+        "🌦️ Weather", 
+        "🚗 Traffic"
+    ])
     
     with tab1:
         # Overview tab with map and basic details
@@ -221,6 +229,20 @@ else:
         )
     
     with tab3:
+        # Time planner tab
+        display_time_planner(
+            st.session_state.pickup,
+            st.session_state.dropoff
+        )
+    
+    with tab4:
+        # Signals and tollgates analysis tab
+        display_signal_tollgate_analysis(
+            st.session_state.pickup,
+            st.session_state.dropoff
+        )
+    
+    with tab5:
         # Weather tab
         st.subheader("Weather Conditions")
         display_weather_panel(st.session_state.pickup, st.session_state.dropoff)
@@ -237,7 +259,7 @@ else:
         </div>
         """, unsafe_allow_html=True)
     
-    with tab4:
+    with tab6:
         # Traffic prediction tab
         st.subheader("Traffic Analysis")
         display_traffic_prediction(st.session_state.pickup, st.session_state.dropoff)
