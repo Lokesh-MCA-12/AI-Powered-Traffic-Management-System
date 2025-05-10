@@ -72,9 +72,9 @@ def display_map(pickup_location, dropoff_location, h3_resolution=7, h3_index_lis
                     h3_index_list = []
                     for lat, lng in route_coords:
                         # For each point on the route, get the H3 hexagon and its neighbors
-                        from h3 import k_ring, geo_to_h3
-                        h3_index = geo_to_h3(lat, lng, h3_resolution)
-                        neighbors = k_ring(h3_index, 1)  # Get immediate neighbors
+                        import h3
+                        h3_index = h3.geo_to_h3(lat, lng, h3_resolution)
+                        neighbors = h3.k_ring(h3_index, 1)  # Get immediate neighbors
                         h3_index_list.extend(list(neighbors))
                     
                     # Remove duplicates

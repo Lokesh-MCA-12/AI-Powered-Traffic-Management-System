@@ -158,26 +158,19 @@ with st.sidebar:
                 
         st.rerun()
 
+# Import the welcome screen component
+from components.welcome_screen import display_welcome_screen, display_popular_routes
+
 # Main content area
 if not st.session_state.route_planned:
-    st.title("Welcome to India Route Optimizer")
-    st.write("""
-    This application helps you find optimal routes across India with:
-    - Real-time traffic predictions
-    - Weather-aware routing
-    - H3 hexagon spatial analytics
-    - Machine learning traffic models
-    
-    Select your pickup and destination locations in the sidebar to get started.
-    """)
+    # Display the attractive welcome screen
+    display_welcome_screen()
     
     # Display a map of India with H3 hexagons for visualization
-    st.subheader("India H3 Hexagon Grid")
     display_map(None, None, h3_index_list=generate_h3_hexagons_for_region())
     
-    # Display some statistics or recent routes if available
-    st.subheader("Traffic Insights")
-    st.info("Plan a route to see traffic insights and predictions")
+    # Display popular routes in India
+    display_popular_routes()
 
 else:
     # Create a two-column layout for the results page
