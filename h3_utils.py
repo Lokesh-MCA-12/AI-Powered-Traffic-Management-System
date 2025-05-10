@@ -10,11 +10,11 @@ from database import get_traffic_data_for_region
 
 def coords_to_h3(lat, lng, resolution=7):
     """Convert latitude/longitude to H3 index at the given resolution"""
-    return h3.geo_to_h3(lat, lng, resolution)
+    return h3.latlng_to_cell(lat, lng, resolution)
 
 def h3_to_polygon(h3_index):
     """Convert H3 index to shapely Polygon"""
-    coords = h3.h3_to_geo_boundary(h3_index, geo_json=True)
+    coords = h3.cell_to_boundary(h3_index, geo_json=True)
     return Polygon(coords)
 
 def generate_h3_hexagons_for_region(resolution=7, region="india"):
@@ -58,9 +58,9 @@ def generate_h3_hexagons_for_region(resolution=7, region="india"):
             # Get the H3 index for the city
             h3_index = coords_to_h3(city["lat"], city["lng"], resolution)
             
-            # Get k-ring of hexagons around the city (neighbors)
-            k_ring = h3.k_ring(h3_index, 3)  # 3-ring neighbors
-            h3_indices.extend(list(k_ring))
+            # Get grid_disk of hexagons around the city (neighbors)
+            neighbors = h3.grid_disk(h3_index, 3)  # 3-ring neighbors
+            h3_indices.extend(list(neighbors))
         
         # Remove duplicates
         h3_indices = list(set(h3_indices))
@@ -76,8 +76,8 @@ def generate_h3_hexagons_for_region(resolution=7, region="india"):
         for lat in lat_range:
             for lng in lng_range:
                 h3_index = coords_to_h3(lat, lng, resolution)
-                k_ring = h3.k_ring(h3_index, 1)  # 1-ring neighbors
-                h3_indices.extend(list(k_ring))
+                neighbors = h3.grid_disk(h3_index, 1)  # 1-ring neighbors
+                h3_indices.extend(list(neighbors))
         
         # Remove duplicates
         h3_indices = list(set(h3_indices))
