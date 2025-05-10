@@ -320,7 +320,17 @@ else:
     # Display weather alerts
     from components.weather_alerts import display_weather_alerts
     if st.session_state.route_planned:
-        display_weather_alerts(weather_data)
+        # Get weather data for current route
+        weather_data = {}
+        if 'pickup_coords' in st.session_state and st.session_state.pickup_coords:
+            pickup_lat, pickup_lng = st.session_state.pickup_coords
+            pickup_weather = get_weather_data(pickup_lat, pickup_lng)
+            if pickup_weather:
+                weather_data.update(pickup_weather)
+        
+        # Display weather alerts if we have data
+        if weather_data:
+            display_weather_alerts(weather_data)
 
         # Create time labels
         hours = list(range(24))
