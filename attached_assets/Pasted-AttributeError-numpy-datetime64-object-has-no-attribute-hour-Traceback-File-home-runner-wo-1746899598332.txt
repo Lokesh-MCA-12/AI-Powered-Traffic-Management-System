@@ -1,0 +1,33 @@
+AttributeError: 'numpy.datetime64' object has no attribute 'hour'
+Traceback:
+File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 121, in exec_func_with_error_handling
+    result = func()
+             ^^^^^^
+File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 648, in code_to_exec
+    exec(code, module.__dict__)
+File "/home/runner/workspace/app.py", line 286, in <module>
+    display_traffic_prediction(st.session_state.pickup, st.session_state.dropoff)
+File "/home/runner/workspace/components/prediction_panel.py", line 28, in display_traffic_prediction
+    prediction = get_traffic_prediction(route_data)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+File "/home/runner/workspace/api_service.py", line 342, in get_traffic_prediction
+    return get_traffic_prediction_for_route(route_data, weather_data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+File "/home/runner/workspace/ml_models.py", line 291, in get_traffic_prediction_for_route
+    traffic_level = predict_traffic_level(features)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+File "/home/runner/workspace/ml_models.py", line 176, in predict_traffic_level
+    model = get_traffic_prediction_model()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+File "/home/runner/workspace/ml_models.py", line 143, in get_traffic_prediction_model
+    model = train_traffic_prediction_model()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+File "/home/runner/workspace/ml_models.py", line 83, in train_traffic_prediction_model
+    X, y = create_synthetic_training_data(n_samples=2000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+File "/home/runner/workspace/ml_models.py", line 37, in create_synthetic_training_data
+    'hour_of_day': [ts.hour for ts in timestamps],
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+File "/home/runner/workspace/ml_models.py", line 37, in <listcomp>
+    'hour_of_day': [ts.hour for ts in timestamps],
+                    ^^^^^^^
