@@ -91,6 +91,9 @@ def display_weather_panel(pickup_location, dropoff_location):
     if (pickup_precip > 5 or dropoff_precip > 5 or 
         pickup_wind > 30 or dropoff_wind > 30 or
         "storm" in pickup_weather.get('conditions', '').lower() or 
+        "storm" in dropoff_weather.get('conditions', '').lower()):up_precip > 5 or dropoff_precip > 5 or 
+        pickup_wind > 30 or dropoff_wind > 30 or
+        "storm" in pickup_weather.get('conditions', '').lower() or 
         "storm" in dropoff_weather.get('conditions', '').lower()):
         weather_impact = "High"
         impact_color = "red"
