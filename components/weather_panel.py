@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -10,10 +11,6 @@ import plotly.graph_objects as go
 def display_weather_panel(pickup_location, dropoff_location):
     """
     Display weather information for the route
-    
-    Args:
-        pickup_location (str): Pickup location name
-        dropoff_location (str): Dropoff location name
     """
     st.subheader("Weather Conditions")
     
@@ -91,9 +88,6 @@ def display_weather_panel(pickup_location, dropoff_location):
     if (pickup_precip > 5 or dropoff_precip > 5 or 
         pickup_wind > 30 or dropoff_wind > 30 or
         "storm" in pickup_weather.get('conditions', '').lower() or 
-        "storm" in dropoff_weather.get('conditions', '').lower()):up_precip > 5 or dropoff_precip > 5 or 
-        pickup_wind > 30 or dropoff_wind > 30 or
-        "storm" in pickup_weather.get('conditions', '').lower() or 
         "storm" in dropoff_weather.get('conditions', '').lower()):
         weather_impact = "High"
         impact_color = "red"
@@ -104,10 +98,15 @@ def display_weather_panel(pickup_location, dropoff_location):
         weather_impact = "Medium"
         impact_color = "orange"
     
-    # Display weather impact
-    st.write(f"**Weather Impact on Travel:** <span style='color:{impact_color};'>{weather_impact}</span>", unsafe_allow_html=True)
+    # Display weather impact with improved UI
+    st.markdown(f"""
+    <div style='background-color: rgba({','.join(['255' if c == 'red' else '255,165' if c == 'orange' else '144,238' for c in [impact_color]])}, 0.2); 
+         padding: 15px; border-radius: 5px; margin: 10px 0;'>
+        <h3 style='margin:0; color: {impact_color}'>Weather Impact on Travel: {weather_impact}</h3>
+    </div>
+    """, unsafe_allow_html=True)
     
-    # Add weather comparison chart with Plotly
+    # Add weather comparison chart
     with st.expander("Weather Comparison"):
         # Create data for the chart
         weather_data = {
