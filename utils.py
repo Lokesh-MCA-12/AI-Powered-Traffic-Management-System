@@ -22,6 +22,25 @@ def initialize_session_state():
         
     if 'mode' not in st.session_state:
         st.session_state.mode = "Local Testing"
+    
+    # Location tracking variables
+    if 'pickup' not in st.session_state:
+        st.session_state.pickup = None
+    
+    if 'dropoff' not in st.session_state:
+        st.session_state.dropoff = None
+    
+    if 'pickup_coords' not in st.session_state:
+        st.session_state.pickup_coords = None
+    
+    if 'dropoff_coords' not in st.session_state:
+        st.session_state.dropoff_coords = None
+    
+    if 'current_location' not in st.session_state:
+        st.session_state.current_location = None
+    
+    if 'route_data' not in st.session_state:
+        st.session_state.route_data = None
         
     # Create a unique user ID for database operations if not already set
     if 'user_id' not in st.session_state:
@@ -232,7 +251,7 @@ def get_osm_data_for_area(bbox):
         min_lon, min_lat, max_lon, max_lat = bbox
         
         # Get street network within the bounding box
-        G = ox.graph_from_bbox(max_lat, min_lat, max_lon, min_lon, network_type='drive')
+        G = ox.graph_from_bbox(north=max_lat, south=min_lat, east=max_lon, west=min_lon, network_type='drive')
         
         # Convert to GeoJSON format for the frontend
         gdf_nodes, gdf_edges = ox.graph_to_gdfs(G)

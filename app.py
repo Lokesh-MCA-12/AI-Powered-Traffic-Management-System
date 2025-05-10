@@ -162,29 +162,50 @@ with st.sidebar:
 from components.welcome_screen import display_welcome_screen, display_popular_routes
 from components.route_comparison import display_route_comparison
 from components.time_planner import display_time_planner, display_signal_tollgate_analysis
+from components.geolocation import display_location_tracker, display_coordinate_input, display_location_details
 
 # Main content area
 if not st.session_state.route_planned:
     # Display the attractive welcome screen
     display_welcome_screen()
     
-    # Display a map of India with H3 hexagons for visualization
-    display_map(None, None, h3_index_list=generate_h3_hexagons_for_region())
+    # Create tabs for the welcome screen
+    welcome_tab1, welcome_tab2, welcome_tab3 = st.tabs([
+        "🗺️ Overview Map", 
+        "📍 My Location", 
+        "🚗 Popular Routes"
+    ])
     
-    # Display popular routes in India
-    display_popular_routes()
+    with welcome_tab1:
+        # Display a map of India with H3 hexagons for visualization
+        display_map(None, None, h3_index_list=generate_h3_hexagons_for_region())
+    
+    with welcome_tab2:
+        # Display location tracking features
+        display_location_tracker()
+        
+        # Add a separator
+        st.markdown("---")
+        
+        # Allow coordinate input
+        display_coordinate_input()
+    
+    with welcome_tab3:
+        # Display popular routes in India
+        display_popular_routes()
 else:
     # Create a more modern navigation for results page
     st.title(f"Route: {st.session_state.pickup} to {st.session_state.dropoff}")
     
     # Create tabs for different views
-    tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+    tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
         "📊 Overview", 
         "🔄 Alternatives", 
         "⏱️ Time Planner", 
         "🚦 Signals & Tolls", 
         "🌦️ Weather", 
-        "🚗 Traffic"
+        "🚗 Traffic",
+        "📍 Locations"
     ])
     
     with tab1:
@@ -266,6 +287,29 @@ else:
         
         # Add a rush hour chart
         st.subheader("Rush Hour Prediction")
+        
+    with tab7:
+        # Locations tab with detailed location information
+        st.subheader("📍 Route Locations")
+        
+        # Create tabs for pickup and dropoff location details
+        loc_tab1, loc_tab2 = st.tabs(["Pickup Location", "Dropoff Location"])
+        
+        with loc_tab1:
+            if 'pickup_coords' in st.session_state and st.session_state.pickup_coords:
+                # Show detailed pickup location information
+                pickup_lat, pickup_lng = st.session_state.pickup_coords
+                display_location_details(pickup_lat, pickup_lng)
+            else:
+                st.info("Pickup location coordinates not available.")
+        
+        with loc_tab2:
+            if 'dropoff_coords' in st.session_state and st.session_state.dropoff_coords:
+                # Show detailed dropoff location information
+                dropoff_lat, dropoff_lng = st.session_state.dropoff_coords
+                display_location_details(dropoff_lat, dropoff_lng)
+            else:
+                st.info("Dropoff location coordinates not available.")
         
         # Create time labels
         hours = list(range(24))
