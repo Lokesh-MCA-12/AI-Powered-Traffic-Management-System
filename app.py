@@ -319,6 +319,7 @@ else:
 
     # Display weather alerts
     from components.weather_alerts import display_weather_alerts
+    from api_service import get_weather_data
     if st.session_state.route_planned:
         # Get weather data for current route
         weather_data = {}
@@ -327,7 +328,7 @@ else:
             pickup_weather = get_weather_data(pickup_lat, pickup_lng)
             if pickup_weather:
                 weather_data.update(pickup_weather)
-        
+
         # Display weather alerts if we have data
         if weather_data:
             display_weather_alerts(weather_data)
