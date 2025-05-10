@@ -22,6 +22,21 @@ def initialize_session_state():
         
     if 'mode' not in st.session_state:
         st.session_state.mode = "Local Testing"
+        
+    # Create a unique user ID for database operations if not already set
+    if 'user_id' not in st.session_state:
+        import uuid
+        st.session_state.user_id = str(uuid.uuid4())
+        
+    # Initialize preferences
+    if 'preferences' not in st.session_state:
+        st.session_state.preferences = {
+            'speed_preference': 50,
+            'avoid_traffic_signals': False,
+            'avoid_urban_areas': False,
+            'favorite_locations': [],
+            'recent_searches': []
+        }
 
 def geocode_location(location_name, country="India"):
     """
