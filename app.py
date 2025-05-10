@@ -29,10 +29,10 @@ initialize_session_state()
 with st.sidebar:
     st.title("India Route Optimizer")
     st.write("Optimize your travel routes across India with real-time data and predictions.")
-    
+
     # Create tabs for different sidebar sections
     tab1, tab2, tab3 = st.tabs(["🗺️ Route", "⚙️ Settings", "🗄️ Database"])
-    
+
     with tab1:
         # Mode selection
         st.session_state.mode = st.radio(
@@ -41,12 +41,12 @@ with st.sidebar:
             index=0,
             help="Local mode uses cached data, Cloud mode uses live APIs"
         )
-        
+
         # Input locations
         st.subheader("Route Planning")
         pickup_location = st.text_input("Pickup Location", value=st.session_state.pickup if 'pickup' in st.session_state else "")
         dropoff_location = st.text_input("Dropoff Location", value=st.session_state.dropoff if 'dropoff' in st.session_state else "")
-        
+
         # Optimization parameters
         st.subheader("Optimization Parameters")
         optimization_criterion = st.selectbox(
@@ -54,19 +54,19 @@ with st.sidebar:
             ["Fastest Route", "Shortest Distance", "Least Traffic", "Weather-Aware", "Avoid Traffic Signals"],
             index=0
         )
-        
+
         avoid_options = st.multiselect(
             "Avoid:",
             ["Highways", "Tolls", "Ferries", "Traffic Signals", "Urban Areas"],
             default=[]
         )
-        
+
         # Plan route button
         plan_button = st.button("Plan Route", type="primary")
-    
+
     with tab2:
         st.subheader("Advanced Settings")
-        
+
         # Speed preference slider
         speed_preference = st.slider(
             "Speed Preference",
@@ -75,12 +75,12 @@ with st.sidebar:
             value=st.session_state.preferences.get('speed_preference', 50),
             help="Low value prioritizes safety, high value prioritizes speed"
         )
-        
+
         # Save speed preference when changed
         if speed_preference != st.session_state.preferences.get('speed_preference', 50):
             st.session_state.preferences['speed_preference'] = speed_preference
             save_user_preference(st.session_state.user_id, 'speed_preference', str(speed_preference))
-        
+
         # H3 resolution slider
         h3_resolution = st.slider(
             "H3 Hexagon Resolution",
@@ -89,54 +89,54 @@ with st.sidebar:
             value=7,
             help="Higher resolution means smaller hexagons"
         )
-        
+
         # Traffic signal settings
         st.subheader("Traffic Signal Settings")
-        
+
         signal_avoidance = st.checkbox(
             "Prioritize routes with fewer traffic signals",
             value=st.session_state.preferences.get('avoid_traffic_signals', False)
         )
-        
+
         # Save signal avoidance preference when changed
         if signal_avoidance != st.session_state.preferences.get('avoid_traffic_signals', False):
             st.session_state.preferences['avoid_traffic_signals'] = signal_avoidance
             save_user_preference(st.session_state.user_id, 'avoid_traffic_signals', str(signal_avoidance))
-        
+
         # Urban areas setting
         urban_avoidance = st.checkbox(
             "Avoid dense urban areas when possible",
             value=st.session_state.preferences.get('avoid_urban_areas', False)
         )
-        
+
         # Save urban avoidance preference when changed
         if urban_avoidance != st.session_state.preferences.get('avoid_urban_areas', False):
             st.session_state.preferences['avoid_urban_areas'] = urban_avoidance
             save_user_preference(st.session_state.user_id, 'avoid_urban_areas', str(urban_avoidance))
-    
+
     with tab3:
         # Display database statistics and user preferences
         display_database_statistics()
         display_user_preferences()
-    
+
     # Process route planning when button is clicked
     if plan_button and pickup_location and dropoff_location:
         st.session_state.pickup = pickup_location
         st.session_state.dropoff = dropoff_location
         st.session_state.optimizing = True
         st.session_state.route_planned = False
-        
+
         # Save to recent searches
         recent_searches = st.session_state.preferences.get('recent_searches', [])
         search_entry = f"{pickup_location} to {dropoff_location}"
-        
+
         if search_entry not in recent_searches:
             recent_searches.insert(0, search_entry)
             # Keep only the 5 most recent searches
             recent_searches = recent_searches[:5]
             st.session_state.preferences['recent_searches'] = recent_searches
             save_user_preference(st.session_state.user_id, 'recent_searches', json.dumps(recent_searches))
-        
+
         # Calculate route
         with st.spinner("Planning your route..."):
             # In a real application, this would call the optimization service
@@ -147,15 +147,15 @@ with st.sidebar:
             st.session_state.h3_resolution = h3_resolution
             st.session_state.optimization_criterion = optimization_criterion
             st.session_state.avoid_options = avoid_options
-            
+
             # Add traffic signal avoidance if enabled in preferences
             if st.session_state.preferences.get('avoid_traffic_signals', False) and "Traffic Signals" not in avoid_options:
                 st.session_state.avoid_options.append("Traffic Signals")
-            
+
             # Add urban area avoidance if enabled in preferences
             if st.session_state.preferences.get('avoid_urban_areas', False) and "Urban Areas" not in avoid_options:
                 st.session_state.avoid_options.append("Urban Areas")
-                
+
         st.rerun()
 
 # Import all components
@@ -168,50 +168,51 @@ from components.geolocation import display_location_tracker, display_coordinate_
 if not st.session_state.route_planned:
     # Display the attractive welcome screen
     display_welcome_screen()
-    
+
     # Create tabs for the welcome screen
     welcome_tab1, welcome_tab2, welcome_tab3 = st.tabs([
         "🗺️ Overview Map", 
         "📍 My Location", 
         "🚗 Popular Routes"
     ])
-    
+
     with welcome_tab1:
         # Display a map of India with H3 hexagons for visualization
         display_map(None, None, h3_index_list=generate_h3_hexagons_for_region())
-    
+
     with welcome_tab2:
         # Display location tracking features
         display_location_tracker()
-        
+
         # Add a separator
         st.markdown("---")
-        
+
         # Allow coordinate input
         display_coordinate_input()
-    
+
     with welcome_tab3:
         # Display popular routes in India
         display_popular_routes()
 else:
     # Create a more modern navigation for results page
     st.title(f"Route: {st.session_state.pickup} to {st.session_state.dropoff}")
-    
+
     # Create tabs for different views
-    tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
+    tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
         "📊 Overview", 
         "🔄 Alternatives", 
         "⏱️ Time Planner", 
         "🚦 Signals & Tolls", 
         "🌦️ Weather", 
         "🚗 Traffic",
-        "📍 Locations"
+        "📍 Locations",
+        "🛑 Stopovers"
     ])
-    
+
     with tab1:
         # Overview tab with map and basic details
         col1, col2 = st.columns([2, 1])
-        
+
         with col1:
             # Display the map with the route and H3 hexagons
             display_map(
@@ -219,7 +220,7 @@ else:
                 st.session_state.dropoff,
                 h3_resolution=st.session_state.h3_resolution
             )
-        
+
         with col2:
             # Route details
             display_route_details(
@@ -228,7 +229,7 @@ else:
                 optimization_criterion=st.session_state.optimization_criterion,
                 avoid_options=st.session_state.avoid_options
             )
-            
+
             # Save route button with a nicer layout
             st.markdown("""
             <div style="background-color: #F5F7FF; padding: 15px; border-radius: 5px; margin-top: 20px;">
@@ -236,11 +237,11 @@ else:
                 <p style="font-size: 0.9em;">Save this route to your history for future reference.</p>
             </div>
             """, unsafe_allow_html=True)
-            
+
             if st.button("Save Route to History", type="primary"):
                 # Call to database function to save the route
                 st.success("Route saved to history!")
-    
+
     with tab2:
         # Route comparison tab
         display_route_comparison(
@@ -248,26 +249,26 @@ else:
             st.session_state.dropoff,
             optimization_criterion=st.session_state.optimization_criterion
         )
-    
+
     with tab3:
         # Time planner tab
         display_time_planner(
             st.session_state.pickup,
             st.session_state.dropoff
         )
-    
+
     with tab4:
         # Signals and tollgates analysis tab
         display_signal_tollgate_analysis(
             st.session_state.pickup,
             st.session_state.dropoff
         )
-    
+
     with tab5:
         # Weather tab
         st.subheader("Weather Conditions")
         display_weather_panel(st.session_state.pickup, st.session_state.dropoff)
-        
+
         # Add some weather tips
         st.markdown("""
         <div style="background-color: #F0FFF7; padding: 15px; border-radius: 5px; margin-top: 20px;">
@@ -279,22 +280,22 @@ else:
             </ul>
         </div>
         """, unsafe_allow_html=True)
-    
+
     with tab6:
         # Traffic prediction tab
         st.subheader("Traffic Analysis")
         display_traffic_prediction(st.session_state.pickup, st.session_state.dropoff)
-        
+
         # Add a rush hour chart
         st.subheader("Rush Hour Prediction")
-        
+
     with tab7:
         # Locations tab with detailed location information
         st.subheader("📍 Route Locations")
-        
+
         # Create tabs for pickup and dropoff location details
         loc_tab1, loc_tab2 = st.tabs(["Pickup Location", "Dropoff Location"])
-        
+
         with loc_tab1:
             if 'pickup_coords' in st.session_state and st.session_state.pickup_coords:
                 # Show detailed pickup location information
@@ -302,7 +303,7 @@ else:
                 display_location_details(pickup_lat, pickup_lng)
             else:
                 st.info("Pickup location coordinates not available.")
-        
+
         with loc_tab2:
             if 'dropoff_coords' in st.session_state and st.session_state.dropoff_coords:
                 # Show detailed dropoff location information
@@ -310,11 +311,29 @@ else:
                 display_location_details(dropoff_lat, dropoff_lng)
             else:
                 st.info("Dropoff location coordinates not available.")
-        
+
+        # Display the full address
+        st.markdown(f"""
+        <div style="background-color: #E0EAFF; padding: 15px; border-radius: 5px; margin-top: 15px;">
+            <h4 style="margin-top: 0;">Full Address</h4>
+            <p>{location_info.get("display_name", "Address not available")}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with tab8:
+        # Display stopover planner
+        from components.stopover_planner import display_stopover_planner
+        display_stopover_planner()
+
+    # Display weather alerts
+    from components.weather_alerts import display_weather_alerts
+    if st.session_state.route_planned:
+        display_weather_alerts(weather_data)
+
         # Create time labels
         hours = list(range(24))
         hour_labels = [f"{h}:00" for h in hours]
-        
+
         # Create congestion data (higher during rush hours)
         congestion = []
         for hour in hours:
@@ -326,10 +345,10 @@ else:
                 congestion.append(50)
             else:  # Night
                 congestion.append(30)
-        
+
         # Create a chart with plotly
         import plotly.graph_objects as go
-        
+
         fig = go.Figure()
         fig.add_trace(go.Scatter(
             x=hour_labels,
@@ -340,7 +359,7 @@ else:
             fill='tozeroy',
             fillcolor='rgba(108, 99, 255, 0.2)'
         ))
-        
+
         # Highlight rush hours
         fig.add_shape(
             type="rect",
@@ -350,7 +369,7 @@ else:
             line=dict(width=0),
             layer="below"
         )
-        
+
         fig.add_shape(
             type="rect",
             x0="16:00", x1="19:00",
@@ -359,7 +378,7 @@ else:
             line=dict(width=0),
             layer="below"
         )
-        
+
         # Add annotations for rush hours
         fig.add_annotation(
             x="8:30", y=max(congestion) + 5,
@@ -367,14 +386,14 @@ else:
             showarrow=False,
             font=dict(color="rgba(255, 108, 140, 1)")
         )
-        
+
         fig.add_annotation(
             x="17:30", y=max(congestion) + 5,
             text="Evening Rush",
             showarrow=False,
             font=dict(color="rgba(255, 108, 140, 1)")
         )
-        
+
         # Add customization
         fig.update_layout(
             title="Predicted Congestion by Time of Day",
@@ -384,9 +403,9 @@ else:
             xaxis=dict(showgrid=False),
             yaxis=dict(showgrid=True, gridcolor='rgba(230, 230, 230, 0.5)')
         )
-        
+
         st.plotly_chart(fig, use_container_width=True)
-        
+
         # Add a helpful tip
         st.info("💡 **Pro Tip:** For this route, traveling between 11:00 and 15:00 or after 20:00 will likely result in less traffic.")
 
