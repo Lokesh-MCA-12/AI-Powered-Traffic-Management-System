@@ -14,7 +14,11 @@ def coords_to_h3(lat, lng, resolution=7):
 
 def h3_to_polygon(h3_index):
     """Convert H3 index to shapely Polygon"""
-    coords = h3.cell_to_boundary(h3_index, geo_json=True)
+    boundary = h3.cell_to_boundary(h3_index)
+    # Convert to the format expected by Shapely Polygon
+    coords = [(lng, lat) for lat, lng in boundary]
+    # Close the polygon by repeating the first vertex
+    coords.append(coords[0])
     return Polygon(coords)
 
 def generate_h3_hexagons_for_region(resolution=7, region="india"):
@@ -167,7 +171,9 @@ def generate_h3_geojson(h3_indices, traffic_data=None):
     
     for h3_index in h3_indices:
         # Convert H3 index to polygon coordinates
-        polygon_coords = h3.h3_to_geo_boundary(h3_index, geo_json=True)
+        boundary = h3.cell_to_boundary(h3_index)
+        # Format as geojson compatible
+        polygon_coords = [[lng, lat] for lat, lng in boundary]
         
         # Get traffic value (default to 0 if not available)
         traffic_value = 0

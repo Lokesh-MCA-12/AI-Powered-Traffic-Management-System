@@ -97,7 +97,7 @@ if not st.session_state.route_planned:
     
     # Display a map of India with H3 hexagons for visualization
     st.subheader("India H3 Hexagon Grid")
-    display_map(None, None, h3_index_list=generate_h3_hexagons_for_region(), resolution=7)
+    display_map(None, None, h3_index_list=generate_h3_hexagons_for_region())
     
     # Display some statistics or recent routes if available
     st.subheader("Traffic Insights")
