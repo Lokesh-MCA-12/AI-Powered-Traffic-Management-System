@@ -15,7 +15,23 @@ def display_time_planner(pickup_location, dropoff_location, route_data=None):
         dropoff_location (str): Dropoff location name
         route_data (dict): Route data including distance and duration
     """
-    st.subheader("Travel Time Planner")
+    st.subheader("🕒 Smart Travel Time Planner")
+    
+    # Show quick time slots
+    st.write("Recommended Time Slots:")
+    quick_slots = st.columns(4)
+    with quick_slots[0]:
+        if st.button("🌅 Early Morning (4-7 AM)"):
+            st.session_state.selected_time_slot = "early_morning"
+    with quick_slots[1]:
+        if st.button("🌞 Mid Morning (9-11 AM)"):
+            st.session_state.selected_time_slot = "mid_morning"
+    with quick_slots[2]:
+        if st.button("🌆 Early Evening (4-6 PM)"):
+            st.session_state.selected_time_slot = "early_evening"
+    with quick_slots[3]:
+        if st.button("🌙 Night (10 PM-12 AM)"):
+            st.session_state.selected_time_slot = "night"
     
     # Create a default route data if none provided (for demo)
     if not route_data:

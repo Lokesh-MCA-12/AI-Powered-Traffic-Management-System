@@ -122,8 +122,11 @@ def display_location_tracker():
     Display a location tracker that shows the user's current location
     and allows them to use it as a pickup location
     """
-    st.subheader("📍 My Current Location")
-
+    st.subheader("📍 Live Location Tracking")
+    
+    location_update_interval = st.slider("Location Update Interval (seconds)", 5, 60, 30)
+    auto_refresh = st.toggle("Auto-refresh location", value=True)
+    
     col1, col2 = st.columns([2, 1])
 
     with col1:

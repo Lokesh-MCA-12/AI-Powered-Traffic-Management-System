@@ -6,11 +6,24 @@ from streamlit_folium import folium_static
 
 def display_stopover_planner():
     """Display interface for planning routes with stopovers"""
-    st.subheader("🛑 Plan Stopovers")
+    st.subheader("🛑 Smart Stopover Planner")
     
-    # Initialize list of stopovers in session state
+    # Initialize state
     if 'stopovers' not in st.session_state:
         st.session_state.stopovers = []
+    
+    # Quick filters
+    st.write("Quick Add Stops:")
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        if st.button("⛽ Gas Stations"):
+            st.session_state.stopover_filter = "gas"
+    with col2:
+        if st.button("🍽️ Restaurants"):
+            st.session_state.stopover_filter = "food"
+    with col3:
+        if st.button("🏨 Hotels"):
+            st.session_state.stopover_filter = "lodging"
     
     # Add stopover form
     with st.form("add_stopover"):
