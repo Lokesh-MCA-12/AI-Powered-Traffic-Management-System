@@ -158,8 +158,9 @@ with st.sidebar:
                 
         st.rerun()
 
-# Import the welcome screen component
+# Import all components
 from components.welcome_screen import display_welcome_screen, display_popular_routes
+from components.route_comparison import display_route_comparison
 
 # Main content area
 if not st.session_state.route_planned:
@@ -171,40 +172,157 @@ if not st.session_state.route_planned:
     
     # Display popular routes in India
     display_popular_routes()
-
 else:
-    # Create a two-column layout for the results page
-    col1, col2 = st.columns([2, 1])
+    # Create a more modern navigation for results page
+    st.title(f"Route: {st.session_state.pickup} to {st.session_state.dropoff}")
     
-    with col1:
-        st.title(f"Route: {st.session_state.pickup} to {st.session_state.dropoff}")
+    # Create tabs for different views
+    tab1, tab2, tab3, tab4 = st.tabs(["📊 Overview", "🔄 Alternatives", "🌦️ Weather", "🚦 Traffic"])
+    
+    with tab1:
+        # Overview tab with map and basic details
+        col1, col2 = st.columns([2, 1])
         
-        # Display the map with the route and H3 hexagons
-        display_map(
-            st.session_state.pickup, 
-            st.session_state.dropoff,
-            h3_resolution=st.session_state.h3_resolution
-        )
+        with col1:
+            # Display the map with the route and H3 hexagons
+            display_map(
+                st.session_state.pickup, 
+                st.session_state.dropoff,
+                h3_resolution=st.session_state.h3_resolution
+            )
+        
+        with col2:
+            # Route details
+            display_route_details(
+                st.session_state.pickup,
+                st.session_state.dropoff,
+                optimization_criterion=st.session_state.optimization_criterion,
+                avoid_options=st.session_state.avoid_options
+            )
+            
+            # Save route button with a nicer layout
+            st.markdown("""
+            <div style="background-color: #F5F7FF; padding: 15px; border-radius: 5px; margin-top: 20px;">
+                <h4 style="margin-top: 0;">Save This Route</h4>
+                <p style="font-size: 0.9em;">Save this route to your history for future reference.</p>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            if st.button("Save Route to History", type="primary"):
+                # Call to database function to save the route
+                st.success("Route saved to history!")
     
-    with col2:
-        # Route details
-        display_route_details(
+    with tab2:
+        # Route comparison tab
+        display_route_comparison(
             st.session_state.pickup,
             st.session_state.dropoff,
-            optimization_criterion=st.session_state.optimization_criterion,
-            avoid_options=st.session_state.avoid_options
+            optimization_criterion=st.session_state.optimization_criterion
         )
-        
-        # Weather information
+    
+    with tab3:
+        # Weather tab
+        st.subheader("Weather Conditions")
         display_weather_panel(st.session_state.pickup, st.session_state.dropoff)
         
-        # Traffic prediction
+        # Add some weather tips
+        st.markdown("""
+        <div style="background-color: #F0FFF7; padding: 15px; border-radius: 5px; margin-top: 20px;">
+            <h4 style="margin-top: 0;">Weather Travel Tips</h4>
+            <ul>
+                <li>Monsoon season (June to September): Prepare for heavy rains and potential flooding</li>
+                <li>Summer (March to June): Carry water and plan for breaks during extreme heat</li>
+                <li>Winter (December to February): Northern routes may face fog and reduced visibility</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    with tab4:
+        # Traffic prediction tab
+        st.subheader("Traffic Analysis")
         display_traffic_prediction(st.session_state.pickup, st.session_state.dropoff)
         
-        # Save route button
-        if st.button("Save Route to History"):
-            # Call to database function to save the route
-            st.success("Route saved to history!")
+        # Add a rush hour chart
+        st.subheader("Rush Hour Prediction")
+        
+        # Create time labels
+        hours = list(range(24))
+        hour_labels = [f"{h}:00" for h in hours]
+        
+        # Create congestion data (higher during rush hours)
+        congestion = []
+        for hour in hours:
+            if 7 <= hour <= 10:  # Morning rush
+                congestion.append(70 + (hour - 7) * 10)
+            elif 16 <= hour <= 19:  # Evening rush
+                congestion.append(70 + (hour - 16) * 10)
+            elif 11 <= hour <= 15:  # Midday
+                congestion.append(50)
+            else:  # Night
+                congestion.append(30)
+        
+        # Create a chart with plotly
+        import plotly.graph_objects as go
+        
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(
+            x=hour_labels,
+            y=congestion,
+            mode='lines+markers',
+            name='Congestion',
+            line=dict(color='#6C63FF', width=3),
+            fill='tozeroy',
+            fillcolor='rgba(108, 99, 255, 0.2)'
+        ))
+        
+        # Highlight rush hours
+        fig.add_shape(
+            type="rect",
+            x0="7:00", x1="10:00",
+            y0=0, y1=max(congestion) + 10,
+            fillcolor="rgba(255, 108, 140, 0.2)",
+            line=dict(width=0),
+            layer="below"
+        )
+        
+        fig.add_shape(
+            type="rect",
+            x0="16:00", x1="19:00",
+            y0=0, y1=max(congestion) + 10,
+            fillcolor="rgba(255, 108, 140, 0.2)",
+            line=dict(width=0),
+            layer="below"
+        )
+        
+        # Add annotations for rush hours
+        fig.add_annotation(
+            x="8:30", y=max(congestion) + 5,
+            text="Morning Rush",
+            showarrow=False,
+            font=dict(color="rgba(255, 108, 140, 1)")
+        )
+        
+        fig.add_annotation(
+            x="17:30", y=max(congestion) + 5,
+            text="Evening Rush",
+            showarrow=False,
+            font=dict(color="rgba(255, 108, 140, 1)")
+        )
+        
+        # Add customization
+        fig.update_layout(
+            title="Predicted Congestion by Time of Day",
+            xaxis_title="Time of Day",
+            yaxis_title="Congestion Level (%)",
+            plot_bgcolor='rgba(0,0,0,0)',
+            xaxis=dict(showgrid=False),
+            yaxis=dict(showgrid=True, gridcolor='rgba(230, 230, 230, 0.5)')
+        )
+        
+        st.plotly_chart(fig, use_container_width=True)
+        
+        # Add a helpful tip
+        st.info("💡 **Pro Tip:** For this route, traveling between 11:00 and 15:00 or after 20:00 will likely result in less traffic.")
 
 # Footer
 st.markdown("---")
