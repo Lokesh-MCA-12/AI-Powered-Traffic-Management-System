@@ -34,7 +34,7 @@ def create_synthetic_training_data(n_samples=1000):
     
     # Create DataFrame with features
     data = pd.DataFrame({
-        'hour_of_day': [ts.hour for ts in timestamps],
+        'hour_of_day': [pd.Timestamp(ts).hour for ts in timestamps],
         'day_of_week': [ts.dayofweek for ts in timestamps],
         'is_weekend': [1 if ts.dayofweek >= 5 else 0 for ts in timestamps],
         'is_holiday': np.random.randint(0, 2, n_samples),
