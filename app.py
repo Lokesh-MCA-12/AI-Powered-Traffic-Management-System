@@ -181,14 +181,23 @@ if not st.session_state.route_planned:
         display_map(None, None, h3_index_list=generate_h3_hexagons_for_region())
 
     with welcome_tab2:
-        # Display location tracking features
-        display_location_tracker()
-
-        # Add a separator
-        st.markdown("---")
-
-        # Allow coordinate input
-        display_coordinate_input()
+        # Create subtabs for basic and advanced tracking
+        track_tab1, track_tab2 = st.tabs(["Basic Tracking", "Advanced Tracking"])
+        
+        with track_tab1:
+            # Display basic location tracking features
+            display_location_tracker()
+            
+            # Add a separator
+            st.markdown("---")
+            
+            # Allow coordinate input
+            display_coordinate_input()
+        
+        with track_tab2:
+            # Display advanced tracking features
+            from components.advanced_location import display_advanced_tracking
+            display_advanced_tracking()
 
     with welcome_tab3:
         # Display popular routes in India
