@@ -1,8 +1,18 @@
 import streamlit as st
+
+# Set page configuration (must be first Streamlit command)
+st.set_page_config(
+    page_title="India Route Optimizer",
+    page_icon="🚗",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
 import pandas as pd
 import os
 import time
 import uuid
+import json
 from utils import initialize_session_state
 from h3_utils import generate_h3_hexagons_for_region
 from components.map_view import display_map
@@ -11,14 +21,6 @@ from components.weather_panel import display_weather_panel
 from components.prediction_panel import display_traffic_prediction
 from components.database_stats import display_database_statistics, display_user_preferences
 from database import save_user_preference, get_user_preference, save_route_statistics
-
-# Set page configuration
-st.set_page_config(
-    page_title="India Route Optimizer",
-    page_icon="🚗",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
 
 # Initialize session state variables
 initialize_session_state()

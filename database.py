@@ -14,6 +14,7 @@ try:
     POSTGRES_AVAILABLE = True
 except ImportError:
     POSTGRES_AVAILABLE = False
+    psycopg2 = None  # Define psycopg2 as None to avoid UnboundLocalError
 
 # Database configuration
 DB_FILE = "india_routes.db"
