@@ -10,25 +10,37 @@ def display_smart_comparison(route_options):
     
     # Create comparison metrics
     metrics = ['Time', 'Distance', 'Traffic', 'Weather Risk', 'Cost']
-    route_scores = {}
     
+    # Prepare data for polar plot
+    plot_data = []
     for route in route_options:
-        # Calculate normalized scores (0-100)
-        route_scores[route['name']] = {
-            'Time': 100 - (route['duration'] / max(r['duration'] for r in route_options) * 100),
-            'Distance': 100 - (route['distance'] / max(r['distance'] for r in route_options) * 100),
-            'Traffic': 100 - route['traffic_level'],
-            'Weather Risk': 100 - route['weather_risk'],
-            'Cost': 100 - (route['cost'] / max(r['cost'] for r in route_options) * 100)
-        }
+        for metric in metrics:
+            if metric == 'Time':
+                value = 100 - (route['duration'] / max(r['duration'] for r in route_options) * 100)
+            elif metric == 'Distance':
+                value = 100 - (route['distance'] / max(r['distance'] for r in route_options) * 100)
+            elif metric == 'Traffic':
+                value = 100 - route['traffic_level']
+            elif metric == 'Weather Risk':
+                value = 100 - route['weather_risk']
+            else:  # Cost
+                value = 100 - (route['cost'] / max(r['cost'] for r in route_options) * 100)
+            
+            plot_data.append({
+                'Route': route['name'],
+                'Metric': metric,
+                'Value': value
+            })
+    
+    # Create DataFrame for plotting
+    df_plot = pd.DataFrame(plot_data)
     
     # Create radar chart
-    df = pd.DataFrame(route_scores).T
-    
     fig = px.line_polar(
-        df, 
-        r=df.values, 
-        theta=df.columns, 
+        df_plot,
+        r='Value',
+        theta='Metric',
+        color='Route',
         line_close=True,
         range_r=[0,100],
         title="Route Comparison Matrix"
@@ -39,14 +51,22 @@ def display_smart_comparison(route_options):
     # Display recommendations
     st.markdown("### 🎯 Smart Recommendations")
     
-    for route_name, scores in route_scores.items():
-        avg_score = sum(scores.values()) / len(scores)
+    for route in route_options:
+        route_scores = {
+            'Time': 100 - (route['duration'] / max(r['duration'] for r in route_options) * 100),
+            'Distance': 100 - (route['distance'] / max(r['distance'] for r in route_options) * 100),
+            'Traffic': 100 - route['traffic_level'],
+            'Weather Risk': 100 - route['weather_risk'],
+            'Cost': 100 - (route['cost'] / max(r['cost'] for r in route_options) * 100)
+        }
         
-        with st.expander(f"{route_name} (Score: {avg_score:.1f}/100)"):
+        avg_score = sum(route_scores.values()) / len(route_scores)
+        
+        with st.expander(f"{route['name']} (Score: {avg_score:.1f}/100)"):
             pros = []
             cons = []
             
-            for metric, score in scores.items():
+            for metric, score in route_scores.items():
                 if score >= 70:
                     pros.append(f"✅ Good {metric.lower()} efficiency")
                 elif score <= 30:
