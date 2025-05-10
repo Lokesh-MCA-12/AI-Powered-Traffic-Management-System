@@ -312,14 +312,6 @@ else:
             else:
                 st.info("Dropoff location coordinates not available.")
 
-        # Display the full address
-        st.markdown(f"""
-        <div style="background-color: #E0EAFF; padding: 15px; border-radius: 5px; margin-top: 15px;">
-            <h4 style="margin-top: 0;">Full Address</h4>
-            <p>{location_info.get("display_name", "Address not available")}</p>
-        </div>
-        """, unsafe_allow_html=True)
-
     with tab8:
         # Display stopover planner
         from components.stopover_planner import display_stopover_planner
