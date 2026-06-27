@@ -4,6 +4,9 @@ An intelligent route optimization system for India with Streamlit dashboard usin
 
 ![Route Optimizer Dashboard](assets/dashboard_preview.png)
 
+## 📺 Demo Video
+<video src="./Demo Video-AI-Powered Traffic Management System.mp4" controls width="100%"></video>
+
 ## 🌟 Features
 
 - **Intelligent Route Planning**: Find optimal routes across India based on multiple factors
