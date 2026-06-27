@@ -339,4 +339,12 @@ def get_traffic_prediction(route_data, weather_data=None):
     Returns:
         dict: Traffic prediction
     """
+    if st.session_state.get('use_advanced_ai', False):
+        try:
+            from ml_models import get_advanced_traffic_prediction_for_route
+            res = st.session_state.get('h3_resolution', 7)
+            return get_advanced_traffic_prediction_for_route(route_data, weather_data, h3_resolution=res)
+        except ImportError:
+            pass
+            
     return get_traffic_prediction_for_route(route_data, weather_data)

@@ -1,0 +1,18 @@
+# Core App Dependencies (unpinned for Python 3.13/3.14 support)
+streamlit
+folium
+geopandas
+h3
+joblib
+networkx
+numpy
+osmnx
+pandas
+plotly
+requests
+scikit-learn
+shapely
+streamlit-folium
+psycopg2-binary
+branca
+Pillow

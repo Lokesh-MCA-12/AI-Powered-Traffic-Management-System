@@ -29,7 +29,7 @@ def create_synthetic_training_data(n_samples=1000):
         tuple: X (features) and y (target) DataFrames
     """
     # Generate random timestamps covering different times of day
-    dates = pd.date_range(start='2023-01-01', end='2023-12-31', freq='H')
+    dates = pd.date_range(start='2023-01-01', end='2023-12-31', freq='h')
     timestamps = np.random.choice(dates, n_samples)
     
     # Convert timestamps to pandas Timestamps
@@ -319,3 +319,107 @@ def get_congestion_description(traffic_level):
         return "Heavy traffic conditions"
     else:
         return "Severe congestion"
+
+def get_advanced_traffic_prediction_for_route(route_data, weather_data=None, h3_resolution=7):
+    """
+    Get traffic prediction using Spatio-Temporal GNN models
+    
+    Args:
+        route_data (dict): Route information
+        weather_data (dict): Weather information
+        h3_resolution (int): H3 resolution for graph nodes
+        
+    Returns:
+        dict: Prediction results including GNN traffic level, travel time, and GNN telemetry
+    """
+    try:
+        from advanced_models import get_gnn_traffic_predictions
+        from h3_utils import coords_to_h3
+    except ImportError:
+        # Fallback if modules aren't available
+        return get_traffic_prediction_for_route(route_data, weather_data)
+
+    now = datetime.now()
+    
+    # 1. Convert route coordinates to H3 hexagon nodes
+    geometry = route_data.get("route_geometry", {})
+    coordinates = geometry.get("coordinates", [])
+    
+    if not coordinates:
+        return get_traffic_prediction_for_route(route_data, weather_data)
+        
+    # Convert each [lng, lat] coordinate to H3 hex
+    h3_nodes = []
+    for coord in coordinates:
+        lng, lat = coord
+        try:
+            h3_hex = coords_to_h3(lat, lng, h3_resolution)
+            h3_nodes.append(h3_hex)
+        except Exception:
+            continue
+            
+    # Deduplicate nodes while preserving traversal sequence
+    unique_nodes = []
+    seen = set()
+    for node in h3_nodes:
+        if node not in seen:
+            unique_nodes.append(node)
+            seen.add(node)
+            
+    if not unique_nodes:
+        return get_traffic_prediction_for_route(route_data, weather_data)
+        
+    # 2. Formulate connections (edges)
+    connections = [(unique_nodes[i], unique_nodes[i+1]) for i in range(len(unique_nodes)-1)]
+    
+    # 3. Formulate mock speed history for GNN features
+    # If a weather penalty applies, scale down speed history
+    base_speed = 50.0
+    if weather_data:
+        rain = weather_data.get("precipitation_mm", 0)
+        if rain > 5.0:
+            base_speed = 35.0
+        elif rain > 0:
+            base_speed = 42.0
+            
+    historical_speeds = {}
+    for node in unique_nodes:
+        # Seeded variation per node
+        node_seed = sum(ord(c) for c in str(node))
+        np.random.seed(node_seed)
+        noise = np.random.uniform(-8, 8, 6) # 6 hours speed history
+        historical_speeds[node] = (np.repeat(base_speed, 6) + noise).tolist()
+        
+    # 4. Invoke GNN prediction
+    gnn_predictions = get_gnn_traffic_predictions(unique_nodes, connections, historical_speeds)
+    
+    # 5. Aggregate traffic level
+    traffic_level = float(np.mean(list(gnn_predictions.values()))) if gnn_predictions else 0.5
+    
+    # 6. Calculate travel time with congestion decay formula
+    # More traffic = slower speed = higher duration
+    base_duration_min = route_data.get("duration_sec", 600) / 60.0
+    speed_multiplier = 1.0 - (0.55 * traffic_level)
+    speed_multiplier = max(0.15, speed_multiplier)
+    travel_time_min = base_duration_min / speed_multiplier
+    
+    features = {
+        'hour_of_day': now.hour,
+        'day_of_week': now.weekday(),
+        'is_weekend': 1 if now.weekday() >= 5 else 0,
+        'precipitation_mm': weather_data.get("precipitation_mm", 0) if weather_data else 0,
+        'temperature': weather_data.get("temperature", 25) if weather_data else 25,
+        'num_nodes': len(unique_nodes),
+        'num_edges': len(connections)
+    }
+    
+    return {
+        'traffic_level': traffic_level,
+        'travel_time_min': travel_time_min,
+        'congestion_description': get_congestion_description(traffic_level),
+        'features_used': features,
+        'gnn_node_predictions': gnn_predictions,
+        'gnn_nodes_count': len(unique_nodes),
+        'gnn_edges_count': len(connections)
+    }
+

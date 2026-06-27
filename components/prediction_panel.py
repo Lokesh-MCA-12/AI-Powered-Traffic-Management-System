@@ -185,48 +185,43 @@ def display_traffic_prediction(pickup_location, dropoff_location):
             col1, col2 = st.columns(2)
             
             with col1:
-                st.write("🕒 **Time of day:** ", end="")
                 hour = features.get('hour_of_day', datetime.now().hour)
                 if 7 <= hour <= 10:
-                    st.write("Morning rush hour (high impact)")
+                    tod = "Morning rush hour (high impact)"
                 elif 16 <= hour <= 19:
-                    st.write("Evening rush hour (high impact)")
+                    tod = "Evening rush hour (high impact)"
                 elif 22 <= hour or hour <= 5:
-                    st.write("Overnight (low traffic)")
+                    tod = "Overnight (low traffic)"
                 else:
-                    st.write("Normal daytime hours")
+                    tod = "Normal daytime hours"
+                st.write(f"🕒 **Time of day:** {tod}")
                 
-                st.write("📅 **Day of week:** ", end="")
                 day = features.get('day_of_week', datetime.now().weekday())
                 weekend = features.get('is_weekend', day >= 5)
-                if weekend:
-                    st.write("Weekend (lower traffic)")
-                else:
-                    st.write("Weekday (regular traffic)")
+                dow = "Weekend (lower traffic)" if weekend else "Weekday (regular traffic)"
+                st.write(f"📅 **Day of week:** {dow}")
                 
-                st.write("🌧️ **Precipitation:** ", end="")
                 precip = features.get('precipitation_mm', 0)
                 if precip > 5:
-                    st.write(f"{precip:.1f} mm (high impact)")
+                    prec_text = f"{precip:.1f} mm (high impact)"
                 elif precip > 0:
-                    st.write(f"{precip:.1f} mm (moderate impact)")
+                    prec_text = f"{precip:.1f} mm (moderate impact)"
                 else:
-                    st.write("None")
+                    prec_text = "None"
+                st.write(f"🌧️ **Precipitation:** {prec_text}")
             
             with col2:
-                st.write("🛣️ **Route distance:** ", end="")
                 distance = features.get('distance_km', 10)
-                st.write(f"{distance:.1f} km")
+                st.write(f"🛣️ **Route distance:** {distance:.1f} km")
                 
-                st.write("🚦 **Intersections:** ", end="")
                 intersections = features.get('num_intersections', 0)
-                st.write(f"{intersections} crossings")
+                st.write(f"🚦 **Intersections:** {intersections} crossings")
                 
-                st.write("🏙️ **Area density:** ", end="")
                 density = features.get('region_density', 0.5)
                 if density > 0.7:
-                    st.write("Urban (high density)")
+                    dens_text = "Urban (high density)"
                 elif density > 0.3:
-                    st.write("Suburban (medium density)")
+                    dens_text = "Suburban (medium density)"
                 else:
-                    st.write("Rural (low density)")
+                    dens_text = "Rural (low density)"
+                st.write(f"🏙️ **Area density:** {dens_text}")

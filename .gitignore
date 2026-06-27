@@ -1,0 +1,44 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+venv.bak/
+env.bak/
+
+# Local database files
+*.db
+*.db-journal
+india_routes.db
+
+# Machine Learning Model weights
+models/*.pkl
+
+# Log files
+*.log
+pip-log.txt
+pip_error.log
+
+# Streamlit configuration
+.streamlit/*
+!.streamlit/config.toml
+
+# IDE settings
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+db.sqlite3
