@@ -5,7 +5,7 @@ An intelligent route optimization system for India with Streamlit dashboard usin
 ![Route Optimizer Dashboard](assets/dashboard_preview.png)
 
 ## 📺 Demo Video
-<video src="https://github.com/Lokesh-MCA-12/AI-Powered-Traffic-Management-System/raw/main/Demo%20Video-AI-Powered%20Traffic%20Management%20System.mp4" controls width="100%"></video>
+[![Watch the Demo Video](https://img.youtube.com/vi/Hhqq7vz_2dY/maxresdefault.jpg)](https://youtu.be/Hhqq7vz_2dY)
 
 ## 🌟 Features
 
